@@ -1,0 +1,11 @@
+# Investigate
+kubectl rollout status deployment/nginx-deployment -n dev --timeout=15s
+kubectl get deployments -n dev
+kubectl get replicasets -n dev
+kubectl get pods -n dev
+kubectl describe pod <new-failing-pod-name> -n dev
+
+# Fix
+kubectl rollout undo deployment/nginx-deployment -n dev
+
+

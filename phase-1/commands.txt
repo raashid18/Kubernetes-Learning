@@ -1,0 +1,25 @@
+# 1. Control plane & CoreDNS endpoints
+kubectl cluster-info
+
+# 2. List nodes (compare control-plane vs worker roles & IPs)
+kubectl get nodes
+kubectl get nodes -o wide
+kubectl get nodes --show-labels
+
+# 3. Inspect a node in detail (replace <node-name> with k8s-lab-control-plane or k8s-lab-worker)
+kubectl describe node <node-name>
+
+# 4. Inspect namespaces
+kubectl get namespaces
+
+# 5. Inspect all pods, services, and deployments across every namespace
+kubectl get pods -A
+kubectl get pods -A -o wide
+kubectl get services -A
+kubectl get deployments -A
+
+# 6. Inspect cluster events sorted chronologically
+kubectl get events -A --sort-by=.metadata.creationTimestamp
+
+# 7. View all supported Kubernetes resource types (check the NAMESPACED column)
+kubectl api-resources

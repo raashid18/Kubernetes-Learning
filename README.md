@@ -16,7 +16,7 @@ Learn Kubernetes from basic to advanced level through practical exercises and re
 
 ### Environment
 
-- MacBook Air M1
+- MacBook Air
 - Docker Desktop
 - Kubernetes CLI (`kubectl`)
 - KIND (Kubernetes in Docker)

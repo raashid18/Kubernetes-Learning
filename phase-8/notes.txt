@@ -1,0 +1,52 @@
+## Kubernetes Scheduling Concepts
+
+### How `kube-scheduler` Works
+For every `Pending` Pod without a `nodeName`, the scheduler runs a two-step cycle:
+
+1. **Filtering:** Removes nodes that cannot run the Pod (e.g., insufficient CPU/RAM, untolerated taints, mismatched `nodeSelector` or required affinity, or `SchedulingDisabled`).
+2. **Scoring:** Ranks the remaining nodes (based on resource balance, preferred affinity, topology spread, etc.) and binds the Pod to the highest-scoring node.
+
+---
+
+### `nodeSelector` (Pod → Node | Simple & Hard)
+* Requires a node to have exact `key=value` labels (e.g., `disktype: ssd`).
+* If no node matches, the Pod stays `Pending`.
+
+---
+
+### Node Affinity (Pod → Node | Expressive & Hard/Soft)
+Supports operators such as `In`, `NotIn`, `Exists`, `Gt`, and `Lt`, and comes in two modes:
+
+| Mode | Type | Behavior |
+| :--- | :--- | :--- |
+| `requiredDuringSchedulingIgnoredDuringExecution` | **Hard** | Pod stays `Pending` if no node matches. |
+| `preferredDuringSchedulingIgnoredDuringExecution` | **Soft** | Weighted preference; still schedules elsewhere if unavailable. |
+
+---
+
+### Pod Affinity & Pod Anti-Affinity (Pod → Pod)
+* **Pod Affinity:** Places a Pod on the same topology domain (e.g., same node `kubernetes.io/hostname` or same AZ `topology.kubernetes.io/zone`) as matching Pods — useful for co-locating an app close to its cache.
+* **Pod Anti-Affinity:** Keeps matching Pods apart — useful for spreading replicas across different nodes or zones for high availability.
+
+---
+
+### Taints & Tolerations
+* **Taints** live on **Nodes** (`key=value:Effect`) and repel Pods.
+* **Tolerations** live on **Pods** and allow them to be scheduled onto matching tainted nodes.
+
+| Effect | Behavior |
+| :--- | :--- |
+| `NoSchedule` | Blocks new Pods without a matching toleration; existing Pods stay. |
+| `PreferNoSchedule` | Soft avoid — scheduler tries other nodes first. |
+| `NoExecute` | Blocks new Pods and evicts already-running Pods that don't tolerate it. |
+
+> **Key Rule:** A toleration *allows* a Pod onto a tainted node, but does **not** guarantee it will land there. To dedicate nodes exclusively to one workload, combine **Taint + Toleration** (keeps others out) with **`nodeSelector` / Node Affinity** (pulls target Pods in).
+
+---
+
+### Topology Spread Constraints (`topologySpreadConstraints`)
+Evenly balances Pod replicas across failure domains (such as zones or nodes) using:
+* **`maxSkew`:** Maximum allowed difference in Pod count between topology domains.
+* **`topologyKey`:** Node label defining the domain (e.g., `kubernetes.io/hostname`, `topology.kubernetes.io/zone`).
+* **`whenUnsatisfiable`:** Action when the constraint can't be met (`DoNotSchedule` or `ScheduleAnyway`).
+

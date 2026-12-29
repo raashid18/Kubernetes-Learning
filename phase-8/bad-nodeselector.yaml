@@ -1,0 +1,12 @@
+apiVersion: v1
+kind: Pod
+metadata:
+  name: bad-nodeselector
+  namespace: dev
+spec: 
+  nodeSelector:
+    disktype: nvme-non-existent  # Need to add valid node-name to schedule this pod
+  containers:
+  - name: nginx
+    image: nginx:1.27
+
